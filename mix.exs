@@ -5,6 +5,8 @@ defmodule ExEEx.MixProject do
   It allows you to create reusable templates with dynamic content,
   making it easier to manage and maintain your views in Elixir applications.
   """
+  @source_url "https://github.com/khattori/exeex"
+
   def project do
     [
       app: :exeex,
@@ -14,6 +16,9 @@ defmodule ExEEx.MixProject do
       description: @description,
       package: package(),
       deps: deps(),
+      name: "ExEEx",
+      source_url: @source_url,
+      docs: docs(),
       test_coverage: [tool: ExCoveralls]
     ]
   end
@@ -29,9 +34,27 @@ defmodule ExEEx.MixProject do
     [
       maintainers: ["Kenta Hattori"],
       licenses: ["MIT"],
-      links: %{"GitHub" => "https://github.com/khattori/exeex"}
+      links: %{"GitHub" => @source_url}
     ]
   end
+
+  defp docs do
+    [
+      main: "getting-started",
+      extras: [
+        "guides/getting-started.md",
+        "guides/template-inheritance.md",
+        "guides/macros.md",
+        "guides/adapters.md",
+        "guides/errors.md",
+        "LICENSE"
+      ],
+      groups_for_extras: [
+        Guides: ~r"guides/"
+      ]
+    ]
+  end
+
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [

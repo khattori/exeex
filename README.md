@@ -3,6 +3,17 @@
 ExEEx is an Elixir template engine with macro and template import and
 inheritance capabilities.
 
+## Documentation
+
+API reference and guides are available on [HexDocs](https://hexdocs.pm/exeex).
+The guides are also in the [`guides/`](guides/) directory:
+
+- [Getting Started](guides/getting-started.md): installation, rendering, template variables
+- [Template Inheritance](guides/template-inheritance.md): `include`, `block` and `super`
+- [Macros](guides/macros.md): defining macros with `def` and sharing them with `import`
+- [Storage Adapters](guides/adapters.md): loading templates from somewhere other than the file system
+- [Errors and Limitations](guides/errors.md): error messages and known limitations
+
 
 # Usage
 
@@ -89,24 +100,26 @@ The rendering output of sub.eex is as follows:
 
 ## Macro directive
 
-The macro directive defines a macro.
+The macro directive defines a macro. Inside the macro body, arguments are
+referred to as `@name`.
 
-    <% def @checkbox_input(name, checked, disabled) do %>
+    <%= def @checkbox_input(name, checked, disabled) do %>
     <input type="checkbox" name="<%= @name %>" id="id_<%= @name %>" <%= if @checked do %>checked<% end %> <%= if @disabled do %>disabled<% end %>>
     <% end %>
 
-Using macros:
+Using macros (parentheses are required):
 
-    <%= @input("checkbox", true, true) %>
+    <%= @checkbox_input("agree", true, false) %>
 
 ## Import macros
 
-Import macros:
+Import macros defined in another file (here, `macro_defs.txt` contains the
+`checkbox_input` macro above):
 
     <% import "macro_defs.txt" %>
-    <%= @input("check_box", true, true) %>
+    <%= @checkbox_input("agree", true, false) %>
 
 or import macros into specified namespace.
 
     <% import "macro_defs.txt", as: view %>
-    <%= view::@input("check_box", true, true) %>
+    <%= view::@checkbox_input("agree", true, false) %>
