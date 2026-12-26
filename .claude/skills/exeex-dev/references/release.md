@@ -19,6 +19,7 @@
    - `git status` と `git diff` で作業ツリーを確認する。未コミットの変更があれば、勝手に stash や commit をせず、ユーザーにどうするか聞く。選択肢の例:
      - リリースに含める → 先に別のコミットにしてもらう（またはユーザーの了承を得てコミットする）
      - リリースに含めない → ユーザーの了承を得て `git stash push -- <ファイル>` で退避し、公開まで終わってから `git stash pop` で戻す。退避中であることは必ず伝える
+   - 退避したら `mix deps.get` を実行してから、以下の確認をきれいな作業ツリーで行う（退避で `mix.exs` の deps が変わるため）。
    - `main` ブランチで、リモートと同期していること（`git fetch && git status -sb`）。
    - `mix test` が通ること。
    - `mix compile --warnings-as-errors --force` で警告がないこと。
@@ -29,13 +30,17 @@
    - `lib/` に変更がない（CI の設定だけ、など）なら、公開されるパッケージは前の版と中身が同じになる。それでもリリースするかをユーザーに確認する。
 3. **README を確認する**。新しい構文や挙動が README に書かれているか。必要なら更新して、先にコミットする。
 4. **ドキュメントを生成して確認する**: `mix docs`（`doc/` に出力。`.gitignore` 済み）。警告が出ないこと。
-5. **バージョンを上げる**: `mix version -p -c "chore(release): v%s"`（minor なら `-m`）。`mix.exs` の `version:` が書き換わり、コミットとタグが作られる。終わったら `git show --stat HEAD` で、コミットの差分が `version:` の1行だけであることを確認する。
+5. **バージョンを上げる**: `mix version -p -c "chore(release): v%s"`（minor なら `-m`）。`mix.exs` の `version:` が書き換わり、コミットとタグが作られる。未追跡ファイルがあると `Commit and tag as-is? [yN]` と聞かれて止まるので、Claude が実行するときは `yes | mix version -p -c "chore(release): v%s"` のように答えを渡す（未追跡ファイルはコミットに入らない）。終わったら `git show --stat HEAD` で、コミットの差分が `version:` の1行だけであることを確認する。
 6. **公開前の最終確認**: `git status` がきれいで、`HEAD` がタグと一致していること（`git describe --exact-match`）。`mix hex.build` を実行すると、パッケージに入るファイルとバージョンを公開せずに確認できる（生成された `.tar` は消してよい）。
 7. **ユーザーに確認してから公開する**（ここから先は外部に出る）:
    - `git push origin main && git push origin v<新バージョン>`
-   - `mix hex.publish`（パッケージとドキュメントの両方を公開する。対話的に確認を求められるので、ユーザー自身に `! mix hex.publish` で実行してもらうのが確実）
+   - `mix hex.publish`（パッケージとドキュメントの両方を公開する）。hex の認証キーを開くためのローカルパスワードを求められるので、Claude からは実行できない（`--yes` を付けても `prompt_decrypt_key` で止まる。このときは何も公開されていない）。push まで済ませたら、ユーザーに `! mix hex.publish` で実行してもらい、終わったら知らせてもらう。
    - 手順1で stash したなら、公開が終わってから `git stash pop` で戻す、と最後に伝える。
-8. GitHub Actions（`.github/workflows/elixir.yml`）が通ったか確認する: `gh run list --limit 3`
+8. 公開後の確認と後片付け:
+   - `mix hex.info exeex` の `Releases:` に新しいバージョンがあること。
+   - HexDocs にドキュメントが出ていること: `curl -sL -o /dev/null -w "%{http_code}\n" https://hexdocs.pm/exeex/<版>/getting-started.html` が `200`（`hexdocs.pm` から `exeex.hexdocs.pm` にリダイレクトされるので `-L` が必要）。
+   - GitHub Actions（`.github/workflows/elixir.yml`）が通ったか確認する: `gh run list --limit 3`
+   - 手順1で退避したなら `git stash pop` で戻し、`mix deps.get` を実行する。`mix.exs` の `version:` が新しい版のまま、退避した変更が戻っていることを確認する。
 
 ## うまくいかないとき
 
