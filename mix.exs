@@ -16,6 +16,7 @@ defmodule ExEEx.MixProject do
       description: @description,
       package: package(),
       deps: deps(),
+      aliases: aliases(),
       name: "ExEEx",
       source_url: @source_url,
       docs: docs(),
@@ -55,6 +56,13 @@ defmodule ExEEx.MixProject do
     ]
   end
 
+  defp aliases do
+    [
+      # Tidewave MCP server for coding agents (dev only): http://localhost:4000/tidewave/mcp
+      tidewave: "run --no-halt -e 'Agent.start(fn -> Bandit.start_link(plug: Tidewave, port: 4000, ip: :loopback) end)'"
+    ]
+  end
+
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
@@ -63,6 +71,8 @@ defmodule ExEEx.MixProject do
       {:ex_doc, "~> 0.40.1", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18.5", only: :test},
       {:mix_version, "~> 2.4.0", only: [:dev, :test], runtime: false},
+      {:tidewave, "~> 0.9", only: :dev},
+      {:bandit, "~> 1.0", only: :dev},
     ]
   end
 end
