@@ -1,6 +1,6 @@
 # リリース
 
-バージョン管理には `mix_version` を使う（`mix.exs` の deps にある）。タグは既定値の `vX.Y.Z`（注釈付き）。過去のリリース: `v0.1.0`、`v0.2.0`。
+バージョン管理には `mix_version` を使う（`mix.exs` の deps にある）。タグは既定値の `vX.Y.Z`（注釈付き）。過去のリリースは `git tag` で確認する。
 
 コミットメッセージは Conventional Commits に合わせるため、`-c` で指定する: `mix version -p -c "chore(release): v%s"`（`%s` は新しいバージョンに置き換わる）。`-c` を付け忘れると、既定値の `new version X.Y.Z` になる。v0.2.0 までのリリースコミットはこの既定値だった。
 
@@ -42,6 +42,11 @@
    - HexDocs にドキュメントが出ていること: `curl -sL -o /dev/null -w "%{http_code}\n" https://hexdocs.pm/exeex/<版>/getting-started.html` が `200`（`hexdocs.pm` から `exeex.hexdocs.pm` にリダイレクトされるので `-L` が必要）。
    - GitHub Actions（`.github/workflows/elixir.yml`）が通ったか確認する: `gh run list --limit 3`
    - 手順1で退避したなら `git stash pop` で戻し、`mix deps.get` を実行する。`mix.exs` の `version:` が新しい版のまま、退避した変更が戻っていることを確認する。
+9. **GitHub Release を作成する**（v0.2.2 から作っている）。hex への公開を手順8で確認してから行う。外部に公開される操作なので、ノートの内容を見せてユーザーに確認する（ユーザーから作成を頼まれているときは不要）。
+   - ノートは英語で書く。利用者に関係する変更を先に、PR 番号（`#18` など）付きで並べる。互換性のない変更や、利用者側で新しい警告が出うる変更は明記する。
+   - 末尾に hex（`https://hex.pm/packages/exeex/<版>`）、HexDocs（`https://hexdocs.pm/exeex/<版>/`）、差分（`https://github.com/khattori/exeex/compare/v<前回>...v<版>`）へのリンクを付ける。
+   - 作成: `gh release create v<版> --verify-tag --latest --title "v<版>" --notes-file <ノートのファイル>`。`--verify-tag` は、タグが push されていないときに失敗させるため（付けないと、`gh` が新しいタグを作ってしまう）。ノートのファイルはリポジトリの外に置く。
+   - 確認: `gh release view v<版>`
 
 ## うまくいかないとき
 
