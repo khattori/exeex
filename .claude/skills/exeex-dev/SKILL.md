@@ -36,6 +36,8 @@ ExEEx は `EEx.Engine` を拡張したテンプレートエンジンのライブ
 
 どの作業でも、最後に `mix test` が通ることを確認してから完了とする。doctest（`lib/exeex.ex` の `iex>` 例）もテストに含まれる。
 
+コードを変更したときは `mix dialyzer` も警告 0 件で通す（CI の `Dialyzer` ジョブでも実行される）。初回だけ PLT を `_build/plts` に作るので 1 分ほどかかる。戻り値を意図的に捨てる箇所は `_ = ...` と書く。
+
 ## 作業全体の決まり
 
 - `git push`、タグの push、`mix hex.publish` は外部に公開される操作なので、実行前に必ずユーザーに確認する。

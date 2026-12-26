@@ -20,7 +20,7 @@
 2. `mix deps.get && mix compile --force` で **新しい警告** を探す。Elixir が上がるたびに非推奨の書き方への警告が増える（過去の例: 1.12、1.18 で `engine.ex` の警告を直している）。
 3. 警告を直し、`mix test` を通す。
 4. `mix.exs` の `elixir:` の下限を上げるかどうかはユーザーに確認する。下限を上げると古い Elixir の利用者がこのライブラリを使えなくなる。
-5. CI の `elixir-version` / `otp-version` を合わせる。setup-beam が扱える組み合わせかを確認する（Elixir と OTP には対応表がある）。
+5. CI の `elixir-version` / `otp-version` を合わせる。setup-beam が扱える組み合わせかを確認する（Elixir と OTP には対応表がある）。`build` と `dialyzer` の両方のジョブを同じバージョンにする。
 
 ## GitHub Actions を上げる
 
@@ -31,7 +31,7 @@
 1. `mix hex.outdated` で古いものを確認する。
 2. `mix.exs` のバージョン指定を更新し、`mix deps.update <名前>`（全部なら `mix deps.update --all`）。
 3. `mix test`、`mix docs`（ex_doc を上げたとき）、`MIX_ENV=test mix coveralls`（excoveralls を上げたとき）が動くことを確認する。
-4. ExEEx 自体の実行時の依存は `:eex` と `:logger` だけ（Elixir 標準）。deps はすべて dev / test 専用なので、利用者には影響しない。
+4. ExEEx 自体の実行時の依存は `:eex` と `:logger` だけ（Elixir 標準）。deps はすべて dev / test 専用なので、利用者には影響しない。実行時の依存を追加したら、`mix.exs` の `dialyzer/0` の `plt_apps` にも追加する。
 
 ## Tidewave / bandit
 
