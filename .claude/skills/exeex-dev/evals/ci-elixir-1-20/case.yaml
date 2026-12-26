@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ci-elixir-1-20
+expected_outcome: |
+  .github/workflows/elixir.yml の elixir-version (と対応する otp-version) を変更箇所として挙げる。mix.exs の elixir 要件の下限を上げるかは任意でユーザー判断と説明する。新しい Elixir で mix compile の警告と mix test を確認するよう案内する。push はしない。
