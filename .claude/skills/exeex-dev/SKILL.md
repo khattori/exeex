@@ -18,7 +18,7 @@ ExEEx は `EEx.Engine` を拡張したテンプレートエンジンのライブ
 | `lib/exeex/exceptions.ex` | `ExEEx.TemplateError`（エラーはすべてこれ） |
 | `lib/exeex/template.ex` | `%ExEEx.Template{code, path, name}` と Inspect 実装 |
 | `test/exeex_test.exs` | 主なテスト。`test/templates/*.txt` をレンダリングして比較 |
-| `memo.txt` | 作者の設計メモ（include / block の処理の考え方）。未コミットの作業ファイル |
+| `docs/design.md` | 内部の仕組みの説明（処理の流れ、include / block / super / マクロの実装、プロセス辞書の状態）。エンジンを変更する前に読む |
 
 設計上のポイント:
 - 状態の一部はプロセス辞書にある（`ExEEx.Engine.BlockStack`、`:exeex_macro_defs`）。コンパイルは呼び出したプロセスの中で完結する前提なので、並行化やプロセスをまたぐ変更をするときは注意する。
