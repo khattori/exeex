@@ -1,7 +1,9 @@
 defmodule ExEEx.Engine do
+  @moduledoc false
   @behaviour EEx.Engine
 
   defmodule BlockStack do
+    @moduledoc false
     @key :exeex_block_stack
 
     def init() do

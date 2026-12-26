@@ -1,7 +1,75 @@
 defmodule ExEEx do
   @moduledoc """
-  Documentation for ExEEx.
+  ExEEx is a template engine built on top of `EEx` that adds template
+  inclusion, inheritance and macros.
+
+  Everything you can write in an EEx template works in ExEEx. In addition,
+  templates can use these directives:
+
+  | Directive | Purpose |
+  |---|---|
+  | `include` | Insert another template file |
+  | `block` | Mark a part of a template that an including template can override |
+  | `super` | Render the original content of an overridden block |
+  | `def` | Define a reusable macro |
+  | `import` | Load macros from another template file |
+
+  ## Examples
+
+  Template parameters are passed as a keyword list and become plain variables
+  in the template:
+
+      iex> ExEEx.render_string("Hello, <%= name %>!", name: "world")
+      "Hello, world!"
+
+  A block renders its default body unless an including template overrides it:
+
+      iex> ExEEx.render_string(~S'<%= block "title" do %>Untitled<% end %>')
+      "Untitled"
+
+  Macros are defined with `def` and called with `@`:
+
+      iex> ExEEx.render_string(~S'<%= def @greet(who) do %>Hi <%= @who %><% end %><%= @greet("Alice") %>')
+      "Hi Alice"
+
+  ## Compiling and rendering
+
+  `render/2` and `render_string/2` compile and render in one step. To render
+  the same template many times, compile it once with `compile/2` or
+  `compile_string/2`, and pass the resulting `ExEEx.Template` to `render/2`.
+
+  Directives are expanded at compile time. Errors in them raise
+  `ExEEx.TemplateError`.
+
+  ## Loading templates
+
+  Template files are read through a storage adapter, `ExEEx.Adapter.FileStorage`
+  by default. To read templates from somewhere else, implement
+  `ExEEx.Adapter` and configure it:
+
+      config :exeex, adapter: MyApp.TemplateAdapter
+
+  ## Guides
+
+    * [Getting Started](getting-started.md)
+    * [Template Inheritance](template-inheritance.md)
+    * [Macros](macros.md)
+    * [Storage Adapters](adapters.md)
+    * [Errors and Limitations](errors.md)
   """
+  @doc """
+  Returns the storage adapter used to read template files.
+
+  The adapter is read from the `:adapter` key of the `:exeex` application
+  environment and defaults to `ExEEx.Adapter.FileStorage`.
+
+  ## Examples
+
+      iex> ExEEx.adapter()
+      ExEEx.Adapter.FileStorage
+
+  """
+  @spec adapter() :: module()
   def adapter() do
     Application.get_env(:exeex, :adapter, ExEEx.Adapter.FileStorage)
   end
@@ -75,7 +143,18 @@ defmodule ExEEx do
   end
 
   @doc """
-  Compile template file.
+  Compile template string.
+
+  Paths in `include` and `import` directives are resolved relative to the
+  directory of the `:file` option, or to the current working directory if
+  `:file` is not given.
+
+  ## Options
+
+    * `:file` - the file name used to resolve relative paths and reported
+      in error messages. Defaults to `:nofile`.
+
+  Other options are passed to `EEx.compile_string/2`.
 
   ## Examples
 
