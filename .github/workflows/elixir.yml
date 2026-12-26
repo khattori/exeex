@@ -37,3 +37,45 @@ jobs:
       run: mix deps.get
     - name: Run tests
       run: mix test
+
+  dialyzer:
+
+    name: Dialyzer
+    runs-on: ubuntu-latest
+    env:
+      MIX_ENV: test
+
+    steps:
+    - uses: actions/checkout@v5
+    - name: Set up Elixir
+      id: beam
+      uses: erlef/setup-beam@v1
+      with:
+        elixir-version: '1.19.5' # Keep in sync with the build job
+        otp-version: '28.4'
+    - name: Restore dependencies cache
+      uses: actions/cache@v5
+      with:
+        path: deps
+        key: ${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
+        restore-keys: ${{ runner.os }}-mix-
+    - name: Install dependencies
+      run: mix deps.get
+    - name: Restore PLT cache
+      id: plt
+      uses: actions/cache/restore@v5
+      with:
+        path: _build/plts
+        key: ${{ runner.os }}-plt-${{ steps.beam.outputs.otp-version }}-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.exs', 'mix.lock') }}
+        restore-keys: ${{ runner.os }}-plt-${{ steps.beam.outputs.otp-version }}-${{ steps.beam.outputs.elixir-version }}-
+    - name: Build PLT
+      run: mix dialyzer --plt
+    # Save before the analysis so that the PLT is cached even if Dialyzer reports warnings
+    - name: Save PLT cache
+      if: steps.plt.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: _build/plts
+        key: ${{ steps.plt.outputs.cache-primary-key }}
+    - name: Run Dialyzer
+      run: mix dialyzer --format github

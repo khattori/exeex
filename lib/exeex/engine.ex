@@ -219,13 +219,13 @@ defmodule ExEEx.Engine do
   defp do_import(path, namespace \\ nil, state)
   defp do_import(path, nil, state) do
     {text, file_path, dir, name} = read_path(path, state.dir, state.includes)
-    EEx.compile_string(text, file: name, dir: dir, includes: [file_path | state.includes], engine: ExEEx.Engine)
+    _ = EEx.compile_string(text, file: name, dir: dir, includes: [file_path | state.includes], engine: ExEEx.Engine)
     macros = Process.get(:exeex_macro_defs)
     %{state | macros: Map.merge(state.macros, macros)}
   end
   defp do_import(path, namespace, state) do
     {text, file_path, dir, name} = read_path(path, state.dir, state.includes)
-    EEx.compile_string(text, file: name, dir: dir, includes: [file_path | state.includes], engine: ExEEx.Engine)
+    _ = EEx.compile_string(text, file: name, dir: dir, includes: [file_path | state.includes], engine: ExEEx.Engine)
     macros = Process.get(:exeex_macro_defs)
     %{state | namespaces: Map.put(state.namespaces, namespace, macros)}
   end
@@ -246,7 +246,7 @@ defmodule ExEEx.Engine do
     BlockStack.add(block_names)
     BlockStack.add(inner_blocks)
     BlockStack.merge_and_pop()
-    BlockStack.check(block_params)
+    _ = BlockStack.check(block_params)
     wrap_guard(ast)
   end
 

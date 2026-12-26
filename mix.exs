@@ -20,7 +20,8 @@ defmodule ExEEx.MixProject do
       name: "ExEEx",
       source_url: @source_url,
       docs: docs(),
-      test_coverage: [tool: ExCoveralls]
+      test_coverage: [tool: ExCoveralls],
+      dialyzer: dialyzer()
     ]
   end
 
@@ -56,6 +57,17 @@ defmodule ExEEx.MixProject do
     ]
   end
 
+  defp dialyzer do
+    [
+      # dev/test 専用の依存を PLT に含めないよう、lib/ が使うアプリだけを列挙する。
+      # 実行時の依存を追加したら、ここにも追加する
+      plt_apps: [:erts, :kernel, :stdlib, :elixir, :eex, :logger],
+      plt_core_path: "_build/plts",
+      plt_local_path: "_build/plts",
+      flags: [:error_handling, :extra_return, :missing_return, :unmatched_returns]
+    ]
+  end
+
   defp aliases do
     [
       # Tidewave MCP server for coding agents (dev only): http://localhost:4000/tidewave/mcp
@@ -69,6 +81,7 @@ defmodule ExEEx.MixProject do
       # {:dep_from_hexpm, "~> 0.3.0"},
       # {:dep_from_git, git: "https://github.com/elixir-lang/my_dep.git", tag: "0.1.0"}
       {:ex_doc, "~> 0.40.1", only: :dev, runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:excoveralls, "~> 0.18.5", only: :test},
       {:mix_version, "~> 2.4.0", only: [:dev, :test], runtime: false},
       {:tidewave, "~> 0.9", only: :dev},
