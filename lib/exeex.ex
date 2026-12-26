@@ -89,6 +89,7 @@ defmodule ExEEx do
       ** (ExEEx.TemplateError) expected keywords as template parameters
 
   """
+  @spec render(String.t() | ExEEx.Template.t(), keyword()) :: String.t()
   def render(filename, params \\ [])
   def render(%ExEEx.Template{code: code}, params) when is_list(params) do
     if not Keyword.keyword?(params) do
@@ -123,6 +124,7 @@ defmodule ExEEx do
       iex> ExEEx.render_string("<%= block invalid %>")
       ** (ExEEx.TemplateError) block name should be a string literal: nofile:1.5
   """
+  @spec render_string(String.t(), keyword()) :: String.t()
   def render_string(template, params \\ []) when is_list(params) do
     compile_string(template)
     |> render(params)
@@ -136,6 +138,7 @@ defmodule ExEEx do
       iex> ExEEx.compile("test/templates/hello.txt").name
       "hello.txt"
   """
+  @spec compile(String.t(), keyword()) :: ExEEx.Template.t()
   def compile(filename, opts \\ []) when is_binary(filename) do
     file_path = adapter().expand_path(filename)
     adapter().read(file_path)
@@ -161,6 +164,7 @@ defmodule ExEEx do
       iex> ExEEx.compile_string("Hello, world!").name
       :nofile
   """
+  @spec compile_string(String.t(), keyword()) :: ExEEx.Template.t()
   def compile_string(source, opts \\ []) when is_binary(source) do
     {dir, name} =
       with nil <- Keyword.get(opts, :file) do
