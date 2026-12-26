@@ -43,7 +43,7 @@ ExEEx は `EEx.Engine` を拡張したテンプレートエンジンのライブ
   - 変更は `main` から切った短命のトピックブランチで行い、PR を出して `main` に squash マージする。`main` に直接コミットや push をしない（例外はリリースのコミットだけ。`references/release.md` を参照）。
   - ブランチ名はコミットの type に揃える: `feat/<内容>`、`fix/<内容>`、`docs/<内容>`、`ci/<内容>`、`build/<内容>`、`chore/<内容>` など。
   - squash マージでは PR のタイトルが `main` のコミットメッセージになるので、PR のタイトルも Conventional Commits 形式にする。
-  - `main` にマージするには CI（`Build and test`）が通っている必要がある。マージしたブランチは GitHub が自動で消す。ローカルのブランチは `git switch main && git pull && git branch -d <ブランチ>` で片付ける。
+  - `main` にマージするには CI（`Build and test`）が通っている必要がある。マージしたブランチは GitHub が自動で消す。ローカルのブランチは `git switch main && git pull && git fetch --prune` のあと、`git diff --quiet <ブランチ> main && git branch -D <ブランチ>` で片付ける。squash マージでは元のコミットが `main` に残らないので、`git branch -d` は「not fully merged」で失敗する。そのため、中身が `main` と同じことを `git diff --quiet` で確かめてから `-D` で消す（差分があれば消さずにユーザーに聞く）。
   - PR のマージはユーザーが行う。Claude はマージしない。
   - `develop` ブランチは使わない（以前は `develop` → `main` の PR で運用していた）。
 - コミットはユーザーに頼まれたときだけ行う。メッセージは [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従い、英語で書く: `<type>[(scope)][!]: <description>`。
