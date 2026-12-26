@@ -39,6 +39,13 @@ ExEEx は `EEx.Engine` を拡張したテンプレートエンジンのライブ
 ## 作業全体の決まり
 
 - `git push`、タグの push、`mix hex.publish` は外部に公開される操作なので、実行前に必ずユーザーに確認する。
+- ブランチ戦略は GitHub Flow。`main` は常にリリースできる状態に保つ。
+  - 変更は `main` から切った短命のトピックブランチで行い、PR を出して `main` に squash マージする。`main` に直接コミットや push をしない（例外はリリースのコミットだけ。`references/release.md` を参照）。
+  - ブランチ名はコミットの type に揃える: `feat/<内容>`、`fix/<内容>`、`docs/<内容>`、`ci/<内容>`、`build/<内容>`、`chore/<内容>` など。
+  - squash マージでは PR のタイトルが `main` のコミットメッセージになるので、PR のタイトルも Conventional Commits 形式にする。
+  - `main` にマージするには CI（`Build and test`）が通っている必要がある。マージしたブランチは GitHub が自動で消す。ローカルのブランチは `git switch main && git pull && git branch -d <ブランチ>` で片付ける。
+  - PR のマージはユーザーが行う。Claude はマージしない。
+  - `develop` ブランチは使わない（以前は `develop` → `main` の PR で運用していた）。
 - コミットはユーザーに頼まれたときだけ行う。メッセージは [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従い、英語で書く: `<type>[(scope)][!]: <description>`。
   - type の目安: 機能追加 `feat`、バグ修正 `fix`、テストだけ `test`、README や @doc だけ `docs`、内部の整理 `refactor`、deps や mix.exs `build`、GitHub Actions `ci`、その他の雑務 `chore`。
   - scope は任意。使うなら `engine`、`adapter`、`deps`、`release` など変更した場所。

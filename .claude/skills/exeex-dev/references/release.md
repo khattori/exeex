@@ -20,7 +20,8 @@
      - リリースに含める → 先に別のコミットにしてもらう（またはユーザーの了承を得てコミットする）
      - リリースに含めない → ユーザーの了承を得て `git stash push -- <ファイル>` で退避し、公開まで終わってから `git stash pop` で戻す。退避中であることは必ず伝える
    - 退避したら `mix deps.get` を実行してから、以下の確認をきれいな作業ツリーで行う（退避で `mix.exs` の deps が変わるため）。
-   - `main` ブランチで、リモートと同期していること（`git fetch && git status -sb`）。
+   - `main` ブランチで、リモートと同期していること（`git fetch && git status -sb`）。リリースに入れたい変更は、すべて PR で `main` にマージ済みであること。
+   - リリースのコミット（`mix version` が作るもの）だけは、トピックブランチを使わず `main` の上で作って直接 push する。PR で squash マージするとコミットが作り直され、タグが `main` の履歴から外れるため。`main` の保護で必須にしている CI の通過は、管理者の push には適用されない。
    - `mix test` が通ること。
    - `mix compile --warnings-as-errors --force` で警告がないこと。
 2. **どのバージョンにするか決める**。前回のタグからの変更を `git log v<前回>..HEAD --oneline` と `git diff v<前回>..HEAD --stat` で見て、ユーザーと相談する。
